@@ -1,6 +1,6 @@
 {
     "name": "@efebia/pino-mongodb",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "license": "MIT",
     "dependencies": {
         "mongodb": "^6.15.0",
@@ -8,13 +8,15 @@
     },
     "devDependencies": {
         "@types/node": "18",
+        "pino": "^9.6.0",
         "typescript": "~5.8.3"
     },
     "files": [
         "/lib"
     ],
     "scripts": {
-        "build": "tsc"
+        "build": "tsc",
+        "test": "tsc && node --test test/*.test.mjs"
     },
     "main": "./lib",
     "repository": {
