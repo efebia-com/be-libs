@@ -1,6 +1,6 @@
 import { MongoClient, type MongoClientOptions } from 'mongodb';
 import build from 'pino-abstract-transport';
-import { Writable } from 'stream';
+import { finished, Writable } from 'stream';
 import log from './log.js';
 import { createMessageQueue, type Options as QueueOptions } from './queue.js';
 
@@ -64,15 +64,14 @@ const bulkTransport = async (opts: Options) => {
     }
 
     const messageQueue = createMessageQueue({
-        callback: (messages, errorCallback) => collection.bulkWrite(messages.map(e => ({
+        callback: (messages) => collection.bulkWrite(messages.map(e => ({
             insertOne: {
                 document: log(e)
             }
         })), { forceServerObjectId: true }).catch((e) => {
-            onError?.(messages, e);
-            if (e instanceof Error) {
-                errorCallback?.(e);
-            }
+            // Never fail the stream: it would stop every later line. Only the message, as the error holds the lines.
+            if (onError) onError(messages, e);
+            else console.error(`@efebia/pino-mongodb: ${messages.length} lines not written: ${e instanceof Error ? e.message : e}`);
         }),
         ...queueOptions
     });
@@ -80,11 +79,15 @@ const bulkTransport = async (opts: Options) => {
     const stream = new Writable({
         objectMode: true,
         autoDestroy: true,
-        write(chunk, encoding, callback) {
-            messageQueue.push(chunk, callback);
+        write(chunk, _encoding, callback) {
+            messageQueue.push(chunk, () => callback());
         },
-        destroy(err, cb) {
-            client.close();
+        final(callback) {
+            messageQueue.flush().then(() => callback());
+        },
+        destroy(err, callback) {
+            messageQueue.stop();
+            client.close().then(() => callback(err), callback);
         }
     });
 
@@ -93,8 +96,8 @@ const bulkTransport = async (opts: Options) => {
         source.pipe(stream);
     }, {
         close (err, cb) {
+            finished(stream, () => cb(err));
             stream.end();
-            stream.once('close', cb.bind(null, err));
         }
     });
 };

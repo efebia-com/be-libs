@@ -60,12 +60,14 @@ const logger = pino({
 | `collection` | `string` | `'logs'` | Collection name |
 | `immediate` | `true` | — | Enable immediate (non-batched) mode |
 | `clientOptions` | `MongoClientOptions` | — | Options forwarded to the `MongoClient` constructor |
-| `onError` | `(messages, error) => void` | — | Called when a bulk write fails (batched mode only) |
+| `onError` | `(messages, error) => void` | — | Called when a bulk write fails (batched mode only). Without it, the number of lost lines and the reason go to stderr. Either way, logging goes on |
 | `queueOptions.interval` | `number` | `1000` | Flush interval in milliseconds (batched mode) |
 | `queueOptions.maxMessages` | `number` | `10` | Flush when this many messages have queued (batched mode) |
 | `queueOptions.cache` | `unknown[]` | `[]` | Initial cache (rarely needed) |
 
 `immediate` and `queueOptions` are mutually exclusive — use one or the other.
+
+In batched mode, batches are written one at a time. When the app exits, the lines still queued are written before the connection closes; pino waits for this up to 10 seconds.
 
 ## License
 
