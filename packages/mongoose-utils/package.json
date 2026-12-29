@@ -1,7 +1,10 @@
 {
     "name": "@efebia/mongoose-utils",
-    "version": "0.0.6",
+    "version": "0.1.0",
     "license": "MIT",
+    "engines": {
+        "node": ">=20.19.0"
+    },
     "devDependencies": {
         "@types/node": "^18.11.18",
         "typescript": "~5.8.3"
@@ -14,7 +17,7 @@
     },
     "main": "./lib",
     "dependencies": {
-        "mongoose": "^8.13.2"
+        "mongoose": "^9.13.7"
     },
     "repository": {
         "type": "git",

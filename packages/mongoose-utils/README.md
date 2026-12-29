@@ -8,6 +8,8 @@ Mongoose utilities for cursor-based (keyset) pagination.
 npm install @efebia/mongoose-utils
 ```
 
+Version 0.1 uses mongoose 9: your app must be on mongoose 9 too, with Node.js 20.19 or later. On mongoose 8, stay on version 0.0.6.
+
 ## Usage
 
 ### `createPaginationAndSortingQuery`
@@ -56,13 +58,13 @@ const results = await MyModel.find(query).sort({ score: -1, _id: -1 }).limit(20)
 | `lastElementId` | `string \| ObjectId` | `_id` of the last seen document |
 | `options.field` | `string` | The field to sort and paginate by |
 | `options.direction` | `'asc' \| 'desc'` | Sort direction (default: `'asc'`) |
-| `filterQuery` | `FilterQuery<any>` | Base Mongoose filter to extend |
+| `filterQuery` | `QueryFilter<any>` | Base Mongoose filter to extend |
 
-Returns `{ page: FilterQuery, sort: Record<string, 1 \| -1> }`.
+Returns `{ page: QueryFilter, sort: Record<string, 1 \| -1> }`.
 
 ### `createPaginationQuery(lastElementFieldValue, lastElementId, options, filterQuery)`
 
-Same parameters as above. Returns a `FilterQuery` (or `undefined` when `lastElementFieldValue` is falsy, meaning first page).
+Same parameters as above. Returns a `QueryFilter` (or `undefined` when `lastElementFieldValue` is falsy, meaning first page).
 
 **How it works:**
 

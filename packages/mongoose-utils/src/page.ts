@@ -10,7 +10,7 @@ const isNonEmptyString = (value: string) => typeof value === 'string' && value.l
  * @param param2 sorting fields
  * @param filterQuery the filter on wich add the pagination filters
  */
-export const createPaginationQuery = (lastElementFieldValue: any, lastElementId: string | mongoose.Types.ObjectId, { field: lastElementFieldKey, direction = 'asc' }: { field: any; direction: 'asc' | 'desc' }, filterQuery: mongoose.FilterQuery<any>) => {
+export const createPaginationQuery = (lastElementFieldValue: any, lastElementId: string | mongoose.Types.ObjectId, { field: lastElementFieldKey, direction = 'asc' }: { field: any; direction: 'asc' | 'desc' }, filterQuery: mongoose.QueryFilter<any>) => {
     if (!(lastElementFieldValue)) return;
 
     const directionOperator = direction == 'asc' ? '$gt' : '$lt';
@@ -33,7 +33,7 @@ export const createPaginationQuery = (lastElementFieldValue: any, lastElementId:
         };
 
         const mustFollowElement = [mustFollowLastElementByField, mustMatchFieldAndMustFollowElementById];
-        const andMustFollowElement = (previousCondition: mongoose.Condition<any>) => ({ ...previousCondition, $or: mustFollowElement });
+        const andMustFollowElement = (previousCondition: mongoose.QueryFilter<any>) => ({ ...previousCondition, $or: mustFollowElement });
 
         newQuery.$or = newQuery.$or ?
             newQuery.$or.map(andMustFollowElement) :
@@ -52,7 +52,7 @@ export const createPaginationQuery = (lastElementFieldValue: any, lastElementId:
  * @param param2 sorting fields
  * @param filterQuery the filter on wich add the pagination filters
  */
-export const createPaginationAndSortingQuery = (lastElementFieldValue: any, lastElementId: string | mongoose.Types.ObjectId, { field: lastElementFieldKey, direction = 'asc' }: { field: any; direction: 'asc' | 'desc' }, filterQuery: mongoose.FilterQuery<any>) => {
+export const createPaginationAndSortingQuery = (lastElementFieldValue: any, lastElementId: string | mongoose.Types.ObjectId, { field: lastElementFieldKey, direction = 'asc' }: { field: any; direction: 'asc' | 'desc' }, filterQuery: mongoose.QueryFilter<any>) => {
     const pageQuery = createPaginationQuery(lastElementFieldValue, lastElementId, { field: lastElementFieldKey, direction }, filterQuery);
     const parsedDirection = direction === 'asc' ? 1 : -1;
     return {
