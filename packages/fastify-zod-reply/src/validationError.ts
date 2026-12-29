@@ -1,6 +1,7 @@
-import type { FastifyReply, FastifyRequest } from "fastify";
+import type { FastifyRequest } from "fastify";
 import type { z } from "zod/v4";
 import { mapZodIssues } from "./routeHelpers.js";
+import type { AnyFastifyReply } from "./types.js";
 
 export type ValidationSource = "body" | "query" | "params" | "headers";
 
@@ -24,7 +25,7 @@ export const VALIDATION_FORMATTER_DECORATOR = "zodReplyValidationErrorFormatter"
 
 export const sendValidationError = (
   request: FastifyRequest,
-  reply: FastifyReply,
+  reply: AnyFastifyReply,
   issues: ValidationIssue[],
   source: ValidationSource,
   routeFormatter: ValidationErrorFormatter | undefined,

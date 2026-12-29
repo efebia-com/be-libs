@@ -14,6 +14,9 @@ import {
 } from "fastify";
 import { ResolveFastifyReplyReturnType } from "fastify/types/type-provider.js";
 
+// A route's typed reply is not assignable to the default FastifyReply.
+export type AnyFastifyReply = FastifyReply<any, any, any, any, any, any, any, any>;
+
 
 export type APIOptions<
   RouteInterface extends RouteGenericInterface = RouteGenericInterface

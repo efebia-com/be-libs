@@ -1,9 +1,10 @@
-import { FastifyBaseLogger, FastifyReply } from "fastify";
+import { FastifyBaseLogger } from "fastify";
 import { Readable } from "node:stream";
 import { z } from "zod/v4";
 import { FastifyZodReplyError } from "./error.js";
 import { mapZodError } from "./routeHelpers.js";
 import { SSEReplyShape, SSERouteV4Options } from "./sseRouteV4.js";
+import type { AnyFastifyReply } from "./types.js";
 
 // SSE helpers
 export async function sendSseStream<T extends SSEReplyShape>({
@@ -12,7 +13,7 @@ export async function sendSseStream<T extends SSEReplyShape>({
   schema,
   options = {},
 }: {
-  reply: FastifyReply;
+  reply: AnyFastifyReply;
   stream: AsyncGenerator<T>;
   schema: z.core.$ZodType<T>;
   options?: SSERouteV4Options["sse"];
