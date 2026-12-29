@@ -1,9 +1,12 @@
 {
     "name": "@efebia/pino-mongodb",
-    "version": "1.0.5",
+    "version": "2.0.0",
     "license": "MIT",
+    "engines": {
+        "node": ">=20.19.0"
+    },
     "dependencies": {
-        "mongodb": "^6.15.0",
+        "mongodb": "^7.9.0",
         "pino-abstract-transport": "^1.0.0"
     },
     "devDependencies": {
