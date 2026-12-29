@@ -14,6 +14,10 @@ export type Globber = {
   fileBasedRouting?: boolean;
 };
 
+// In the CommonJS build tsc turns import() into require(), which rejects file URLs. new Function hides it from tsc.
+const importModule = (href: string): Promise<any> =>
+  typeof require === 'function' ? new Function('href', 'return import(href)')(href) : import(href);
+
 export const getPackageType = async (directory: string) => {
   const nearestPackage = await pkgUp({ cwd: directory });
   if (nearestPackage) {
@@ -43,7 +47,7 @@ export const importPlugin = async (
   const osPath = path.join(dir, packageType === 'module' ? `${name}.js` : name);
   try {
     if (packageType === 'module') {
-      return (await import(url.pathToFileURL(osPath).href)).default;
+      return (await importModule(url.pathToFileURL(osPath).href)).default;
     }
     return require(osPath);
   } catch (e) {
@@ -79,7 +83,7 @@ const collectRecursivePlugins = async (
         const href = url.pathToFileURL(osPath).href;
         try {
           if (opts.packageType === 'module') {
-            const imported = await import(href);
+            const imported = await importModule(href);
             if (imported.default) own.push(imported.default);
           } else {
             const imported = require(osPath);
@@ -133,7 +137,7 @@ export const globFiles = async (
       const href = url.pathToFileURL(osPath).href
       try {
         if (packageType === "module") {
-          const importedPlugin = await import(href);
+          const importedPlugin = await importModule(href);
           return importedPlugin.default;
         }
         return require(osPath);
