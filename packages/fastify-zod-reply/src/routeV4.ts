@@ -5,13 +5,14 @@ import { buildZodJsonSchemaParams, findStatusCode, mapZodError, parse, parseStri
 import { sendValidationError, ValidationErrorFormatter, ValidationSource } from "./validationError.js";
 import { APIHandler, APIOptions, RouteSecurity, RouteTag } from "./types.js";
 
+// Core types on purpose: `z.ZodTypeAny` makes TypeScript expand every method of every route schema.
 export type BaseZodV4Schema = {
-  Body?: z.ZodTypeAny;
-  Params?: z.ZodTypeAny;
-  Query?: z.ZodTypeAny;
-  Headers?: z.ZodTypeAny;
-  Reply: z.ZodObject<{
-    [key: string | number]: z.ZodTypeAny;
+  Body?: z.core.$ZodType;
+  Params?: z.core.$ZodType;
+  Query?: z.core.$ZodType;
+  Headers?: z.core.$ZodType;
+  Reply: z.core.$ZodObject<{
+    [key: string | number]: z.core.$ZodType;
   }>;
   Security?: RouteSecurity[keyof RouteSecurity][];
   Tags?: (keyof RouteTag)[];
@@ -25,10 +26,10 @@ type ErrorReplyFallback<TReply> = {
 };
 
 export type FastifyZodV4Schema<TZodSchema extends BaseZodV4Schema> = {
-  Body: TZodSchema["Body"] extends z.ZodTypeAny ? z.output<TZodSchema["Body"]> : undefined;
-  Params: TZodSchema["Params"] extends z.ZodTypeAny ? z.output<TZodSchema["Params"]> : undefined;
-  Querystring: TZodSchema["Query"] extends z.ZodTypeAny ? z.output<TZodSchema["Query"]> : undefined;
-  Reply: TZodSchema["Reply"] extends z.ZodTypeAny
+  Body: TZodSchema["Body"] extends z.core.$ZodType ? z.output<TZodSchema["Body"]> : undefined;
+  Params: TZodSchema["Params"] extends z.core.$ZodType ? z.output<TZodSchema["Params"]> : undefined;
+  Querystring: TZodSchema["Query"] extends z.core.$ZodType ? z.output<TZodSchema["Query"]> : undefined;
+  Reply: TZodSchema["Reply"] extends z.core.$ZodType
     ? z.input<TZodSchema["Reply"]> & ErrorReplyFallback<z.input<TZodSchema["Reply"]>>
     : undefined;
 };
@@ -65,6 +66,9 @@ export const createRouteV4 =
     const validationErrorFormatter = options?.validationErrorFormatter ?? globalFormatter;
     const strict = typeof options?.strict !== "undefined" ? options?.strict : globalStrict;
 
+    // `partial()` is not part of the core type
+    const replySchema = schema.Reply as z.ZodObject;
+
     const finalResult: {
       body?: Record<string, unknown>;
       params?: Record<string, unknown>;
@@ -89,7 +93,7 @@ export const createRouteV4 =
         headers: z.toJSONSchema(strictifySchema(schema.Headers, parseStrict("headers", strict)), buildZodJsonSchemaParams('input')),
       }),
       response: (
-        z.toJSONSchema(schema.Reply.partial(), buildZodJsonSchemaParams('output')) as { properties: Record<number, unknown> }
+        z.toJSONSchema(replySchema.partial(), buildZodJsonSchemaParams('output')) as { properties: Record<number, unknown> }
       )["properties"],
       ...(schema.Security && { security: schema.Security }),
       ...(schema.Tags && { tags: schema.Tags }),
@@ -120,7 +124,7 @@ export const createRouteV4 =
         request.query = (results.find((r) => r.tag === "query") as any)?.data || {};
       },
       preSerialization: (request, reply, payload, done) => {
-        const foundSchema = findStatusCode(reply.statusCode, Object.entries(schema.Reply.shape));
+        const foundSchema = findStatusCode(reply.statusCode, Object.entries(replySchema.shape));
         if (!foundSchema) {
           if (reply.statusCode >= 400) return done(null, payload);
           request.log.warn(

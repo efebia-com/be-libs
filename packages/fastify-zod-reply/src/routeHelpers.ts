@@ -1,15 +1,15 @@
 import { toJSONSchema, z } from "zod/v4";
 import { RouteV4Options } from "./routeV4.js";
 
-export const parse = async (schema: z.ZodTypeAny, payload: any, tag: string) => {
-  const result = await schema.safeParseAsync(payload);
+export const parse = async (schema: z.core.$ZodType, payload: any, tag: string) => {
+  const result = await z.safeParseAsync(schema, payload);
   return {
     ...result,
     tag,
   };
 };
 
-export const strictifySchema = (schema: z.ZodType, strict: boolean) => {
+export const strictifySchema = (schema: z.core.$ZodType, strict: boolean): z.core.$ZodType => {
   if (!strict) return schema;
   return "strict" in schema && typeof schema["strict"] === "function" ? schema.strict() : schema;
 };

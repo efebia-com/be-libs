@@ -30,13 +30,13 @@ export type SSEReplyShape = {
 };
 
 export type SSEBaseZodV4Schema = {
-  Body?: z.ZodTypeAny;
-  Params?: z.ZodTypeAny;
-  Query?: z.ZodTypeAny;
-  Headers?: z.ZodTypeAny;
-  Reply: z.ZodObject<{
-    SSE: z.ZodType<SSEReplyShape>; // The SSE defaults to 200
-    [key: string | number]: z.ZodTypeAny;
+  Body?: z.core.$ZodType;
+  Params?: z.core.$ZodType;
+  Query?: z.core.$ZodType;
+  Headers?: z.core.$ZodType;
+  Reply: z.core.$ZodObject<{
+    SSE: z.core.$ZodType<SSEReplyShape>; // The SSE defaults to 200
+    [key: string | number]: z.core.$ZodType;
   }>;
   Security?: RouteSecurity[keyof RouteSecurity][];
   Tags?: (keyof RouteTag)[];
@@ -50,16 +50,16 @@ type TransformSSETo200<T> = {
 };
 
 export type FastifySSEZodV4Schema<TZodSchema extends SSEBaseZodV4Schema> = {
-  Body: TZodSchema["Body"] extends z.ZodTypeAny
+  Body: TZodSchema["Body"] extends z.core.$ZodType
     ? z.output<TZodSchema["Body"]>
     : undefined;
-  Params: TZodSchema["Params"] extends z.ZodTypeAny
+  Params: TZodSchema["Params"] extends z.core.$ZodType
     ? z.output<TZodSchema["Params"]>
     : undefined;
-  Querystring: TZodSchema["Query"] extends z.ZodTypeAny
+  Querystring: TZodSchema["Query"] extends z.core.$ZodType
     ? z.output<TZodSchema["Query"]>
     : undefined;
-  Reply: TZodSchema["Reply"] extends z.ZodTypeAny
+  Reply: TZodSchema["Reply"] extends z.core.$ZodType
     ? TransformSSETo200<z.input<TZodSchema["Reply"]>>
     : undefined;
 };
@@ -251,7 +251,7 @@ export function createSSERouteV4<
           sendSseStream({
             reply,
             stream: options.stream,
-            schema: schema.Reply.shape["SSE"],
+            schema: schema.Reply._zod.def.shape["SSE"],
             options: sseOptions,
           });
       },
