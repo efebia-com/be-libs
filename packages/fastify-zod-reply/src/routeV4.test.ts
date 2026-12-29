@@ -419,15 +419,8 @@ describe("routeV4", () => {
       );
       assert.deepStrictEqual((value.schema?.body as any).properties, {
         d: {
-          anyOf: [
-            {
-              // format: "date-time",
-              type: "string",
-            },
-            {
-              type: "null",
-            },
-          ],
+          // format: "date-time",
+          type: ["string", "null"],
         },
       });
       const app = fastify();
@@ -439,12 +432,13 @@ describe("routeV4", () => {
         body: JSON.stringify({ d: new Date().toISOString() }),
         headers: { "content-type": "application/json" },
       });
-      await app.inject({
+      const nullRes = await app.inject({
         method: "POST",
         url: "/",
         body: JSON.stringify({ d: null }),
         headers: { "content-type": "application/json" },
       });
+      assert.equal(nullRes.statusCode, 200);
     });
     it("should be able to generate a route with date in reply", async () => {
       const dateV = new Date();
@@ -490,15 +484,8 @@ describe("routeV4", () => {
       );
       assert.deepStrictEqual((value.schema?.response as any)["200"].properties, {
         d: {
-          anyOf: [
-            {
-              // format: "date-time",
-              type: "string",
-            },
-            {
-              type: "null",
-            },
-          ],
+          // format: "date-time",
+          type: ["string", "null"],
         },
       });
       const app = fastify();

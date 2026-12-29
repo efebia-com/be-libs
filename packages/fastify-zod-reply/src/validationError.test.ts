@@ -148,7 +148,7 @@ for (const kind of kinds) {
       const run = async (factory: any, routeOpts: any, pluginFormatter?: ValidationErrorFormatter) => {
         const app = fastify();
         await app.register(responsesPlugin, { validationErrorFormatter: pluginFormatter });
-        app.post("/", kind.make(null, factory, body, routeOpts));
+        (app as any).post("/", kind.make(null, factory, body, routeOpts));
         await app.ready();
         return JSON.parse((await app.inject({ method: "POST", url: "/", payload })).body);
       };
