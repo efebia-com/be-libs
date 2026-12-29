@@ -14,7 +14,7 @@ export async function sendSseStream<T extends SSEReplyShape>({
 }: {
   reply: FastifyReply;
   stream: AsyncGenerator<T>;
-  schema: z.ZodType<T>;
+  schema: z.core.$ZodType<T>;
   options?: SSERouteV4Options["sse"];
 }) {
   reply.headers({
@@ -51,7 +51,7 @@ async function* createSSEStream<T extends SSEReplyShape>({
   intervalMs = 30_000,
 }: {
   stream: AsyncGenerator<T>;
-  schema: z.ZodType<T>;
+  schema: z.core.$ZodType<T>;
   logger: FastifyBaseLogger;
   validate: boolean;
   onError?: (error: unknown) => void;
@@ -88,7 +88,7 @@ async function* createSSEStream<T extends SSEReplyShape>({
         let itemToSend: SSEReplyShape;
 
         if (validate) {
-          const validation = schema.safeParse(result.value);
+          const validation = z.safeParse(schema, result.value);
           if (!validation.success) {
             const errorMessage = mapZodError(validation.error, "stream-item");
             logger.error(`SSE Stream validation error: ${errorMessage}`);

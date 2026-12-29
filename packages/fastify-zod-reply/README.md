@@ -161,16 +161,18 @@ const routeV4 = createRouteV4({ strict: true });
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `Body` | `z.ZodTypeAny` | Request body schema |
-| `Params` | `z.ZodTypeAny` | Route params schema |
-| `Query` | `z.ZodTypeAny` | Query string schema |
-| `Headers` | `z.ZodTypeAny` | Headers schema |
-| `Reply` | `z.ZodObject` | Response schema keyed by HTTP status code |
+| `Body` | `z.core.$ZodType` | Request body schema |
+| `Params` | `z.core.$ZodType` | Route params schema |
+| `Query` | `z.core.$ZodType` | Query string schema |
+| `Headers` | `z.core.$ZodType` | Headers schema |
+| `Reply` | `z.core.$ZodObject` | Response schema keyed by HTTP status code |
 | `Tags` | `(keyof RouteTag)[]` | OpenAPI tags |
 | `Security` | `RouteSecurity[]` | OpenAPI security schemes |
 | `Summary` | `string` | OpenAPI summary |
 | `Description` | `string` | OpenAPI description |
 | `Notes` | `string` | Additional notes |
+
+The fields use Zod's core types to keep type checking light. Build the schemas with `zod`: `zod/mini` schemas are not supported.
 
 ### `sseRouteV4(schema, handler, options?)`
 
