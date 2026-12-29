@@ -8,6 +8,8 @@ Pino transport that writes logs to MongoDB, with support for batched bulk insert
 npm install @efebia/pino-mongodb
 ```
 
+Version 2 uses the MongoDB driver 7: it needs Node.js 20.19 or later and MongoDB 4.4 or later. On older ones, stay on version 1.
+
 ## Usage
 
 ### Batched mode (default)
